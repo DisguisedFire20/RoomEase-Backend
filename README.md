@@ -4,9 +4,9 @@ A RESTful backend API for **RoomEase**, a room management and booking system. It
 
 ## 🌐 Live Backend
 
-**Production API Base URL:**
+**Backend Live Link:**
 
-https://roomease-backend-wjea.onrender.com/api
+https://roomease-backend-wjea.onrender.com/
 
 **GitHub Repository:**
 
