@@ -4,6 +4,7 @@ const mongoose = require("mongoose");
 
 const Booking = require("../models/Booking");
 const Room = require("../models/Room");
+const normalizeBookingDate = require("../utils/bookingDate");
 
 const { protect, adminOnly } = require("../middleware/authMiddleware");
 
@@ -14,7 +15,7 @@ router.post("/", protect, async (req, res) => {
   try {
     const {
       roomId,
-      bookingDate,
+      bookingDate: bookingDateInput,
       startTime,
       endTime,
     } = req.body;
@@ -22,7 +23,7 @@ router.post("/", protect, async (req, res) => {
     // Get user ID from verified JWT, not request body
     const userId = req.user._id;
 
-    if (!roomId || !bookingDate || !startTime || !endTime) {
+    if (!roomId || !bookingDateInput || !startTime || !endTime) {
       return res.status(400).json({
         message: "Please provide all booking details",
       });
@@ -34,21 +35,8 @@ router.post("/", protect, async (req, res) => {
       });
     }
 
-    // Validate date
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(bookingDate)) {
-      return res.status(400).json({
-        message: "Please enter a valid booking date",
-      });
-    }
-
-    const [year, month, day] = bookingDate.split("-").map(Number);
-    const parsedDate = new Date(Date.UTC(year, month - 1, day));
-
-    if (
-      parsedDate.getUTCFullYear() !== year ||
-      parsedDate.getUTCMonth() !== month - 1 ||
-      parsedDate.getUTCDate() !== day
-    ) {
+    const bookingDate = normalizeBookingDate(bookingDateInput);
+    if (!bookingDate) {
       return res.status(400).json({
         message: "Please enter a valid booking date",
       });
